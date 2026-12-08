@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using SwiftCart.UserService.Data;
 using SwiftCart.UserService.Models;
 using SwiftCart.UserService.Services;
+using SwiftCart.UserService.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,7 @@ builder.Services
 });
 
 builder.Services.AddAuthorization();
+builder.Logging.AddSimpleConsole( options => options.IncludeScopes = true);
 
 var app = builder.Build();
 
@@ -54,7 +56,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseMiddleware<CorrelationLoggingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 

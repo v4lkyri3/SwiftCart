@@ -39,6 +39,8 @@ builder.Services.AddSingleton<IConnectionMultiplexer> ( _ =>
 
 var app = builder.Build();
 
+
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<RateLimitingMiddleware>();
 app.UseAuthorization();
