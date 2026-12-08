@@ -1,6 +1,9 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Connections;
 using Microsoft.IdentityModel.Tokens;
+using StackExchange.Redis;
+using SwiftCart.Gateway.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,10 +34,13 @@ builder.Services.AddAuthorization( options =>
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
+builder.Services.AddSingleton<IConnectionMultiplexer> ( _ => 
+    ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")!));
 
 var app = builder.Build();
 
 app.UseAuthentication();
+app.UseMiddleware<RateLimitingMiddleware>();
 app.UseAuthorization();
 
 app.MapReverseProxy();
