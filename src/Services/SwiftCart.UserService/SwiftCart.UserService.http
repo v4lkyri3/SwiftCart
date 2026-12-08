@@ -1,0 +1,6 @@
+@SwiftCart.UserService_HostAddress = http://localhost:5235
+
+GET {{SwiftCart.UserService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
