@@ -19,8 +19,11 @@ public sealed class KafkaEventPublisher : IEventPublisher, IDisposable
     public async Task PublishAsync<TPayload>(string topic, string key, EventEnvelope<TPayload> envelope, CancellationToken ct = default)
     {
         var json = JsonSerializer.Serialize(envelope);
-
-        var message = new Message<string, string>
+        await PublishRawAsync(topic,key,json,ct);
+    }
+    public async Task PublishRawAsync(string topic, string key, string json, CancellationToken ct = default)
+    {
+        var message = new Message<string,string>
         {
             Key = key,
             Value = json

@@ -9,6 +9,7 @@
     <Project Path="src/Gateway/SwiftCart.Gateway/SwiftCart.Gateway.csproj" />
   </Folder>
   <Folder Name="/src/Services/">
+    <Project Path="src/Services/SwiftCart.OrderService/SwiftCart.OrderService.csproj" />
     <Project Path="src/Services/SwiftCart.UserService/SwiftCart.UserService.csproj" />
   </Folder>
   <Folder Name="/tools/">

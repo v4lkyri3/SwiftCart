@@ -10,4 +10,11 @@ public interface IEventPublisher
         EventEnvelope<TPayload> envelope,
         CancellationToken cancellationToken = default
     );
+
+    Task PublishRawAsync(
+        string topic,
+        string key,
+        string json,
+        CancellationToken cancellationToken = default
+    );
 }
