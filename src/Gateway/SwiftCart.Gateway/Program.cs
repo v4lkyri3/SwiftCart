@@ -34,6 +34,17 @@ builder.Services.AddAuthorization( options =>
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("web", policy => policy
+        .WithOrigins("http://localhost:5173")
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .WithExposedHeaders("X-Correlation-Id"));
+});
+
+
+
 builder.Services.AddSingleton<IConnectionMultiplexer> ( _ => 
     ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")!));
 
@@ -43,6 +54,7 @@ var app = builder.Build();
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<RateLimitingMiddleware>();
+app.UseCors("web");
 app.UseAuthorization();
 
 app.MapReverseProxy();

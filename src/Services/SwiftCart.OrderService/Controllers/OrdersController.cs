@@ -4,11 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using SwiftCart.OrderService.Models;
 using SwiftCart.OrderService.Data;
 using SwiftCart.OrderService.Entities;
-using System.Runtime.CompilerServices;
 using SwiftCart.Contracts.Events;
 using SwiftCart.Contracts.Events.Payload;
-using Microsoft.Identity.Client.NativeInterop;
 using System.Text.Json;
+using Microsoft.Data.SqlClient;
 
 [ApiController]
 [Authorize]
@@ -96,8 +95,21 @@ public class OrdersController : ControllerBase
         };
         _db.OutboxMessages.Add(outboxMessage);
 
-        await _db.SaveChangesAsync();
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number:2601 or 2627})
+        {
+            _db.ChangeTracker.Clear();
 
+            var winner = await _db.Orders
+                .AsNoTracking()
+                .FirstAsync(x=>x.UserId == userId && x.IdempotencyKey == idempotencyKey);
+
+            return Ok(new { winner.Id, Status=winner.Status.ToString(),winner.TotalAmount});
+        }
+        
         return Created($"/api/order/{order.Id}",
             new { order.Id, Status = order.Status.ToString(), order.TotalAmount});
     }
