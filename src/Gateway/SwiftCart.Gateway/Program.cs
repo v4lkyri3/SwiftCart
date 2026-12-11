@@ -1,6 +1,5 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Connections;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using SwiftCart.Gateway.Middleware;
